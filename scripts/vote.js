@@ -1,8 +1,4 @@
-import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm';
-
-const SUPABASE_URL = 'https://xbrndlhzaluksjhdbnur.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_0kunmksX8TRkAMaVZeEcRg_BVe2B9Yv';
-const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const refreshEveryMs = 30000;
 const VOTING_FUNCTION_URL = "https://xbrndlhzaluksjhdbnur.supabase.co/functions/v1/public-browser-voting";
 const VOTING_ANON_KEY = SUPABASE_ANON_KEY;
