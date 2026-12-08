@@ -1,64 +1,39 @@
-# Cookie-based voting API setup
+# Public browser voting (Supabase Edge Function)
 
-The voting API uses Vercel Node.js serverless functions under `/api`. It must be
-deployed on the **same origin** as the public voting page so the HttpOnly cookie is
-first-party. A static GitHub Pages deployment cannot run these API routes.
+The public ballot now calls the Supabase Edge Function:
 
-## Required Vercel environment variables
+`https://xbrndlhzaluksjhdbnur.supabase.co/functions/v1/public-browser-voting`
 
-Set these server-side variables in the Vercel project for the public site:
+The function supports three actions: `session`, `vote`, and `standings`. The browser sends the public Supabase publishable key as the `apikey` header. The service-role key is used only inside the Edge Function and must never be placed in website code.
 
-- `SUPABASE_URL`: `https://xbrndlhzaluksjhdbnur.supabase.co`
-- `SUPABASE_SERVICE_ROLE_KEY`: the Supabase server-only service-role secret.
+## Database objects
 
-Never expose the service-role secret in browser code, commit it to this repository, or
-prefix it with `NEXT_PUBLIC_`.
+The additive migration `additive_browser_voting_backend` creates:
 
-## Database proposals and required order
+- `browser_voter_sessions`: stores only SHA-256 hashes of browser-generated random tokens.
+- `browser_votes`: stores browser votes separately from the existing authenticated `votes` table.
+- `submit_browser_vote(uuid, bigint)`: validates the active session, voting schedule, and nominee eligibility in one transaction.
+- `get_public_browser_voting_standings()`: returns aggregate standings, including nomination IDs needed by the ballot.
 
-These files are proposals only. Review and obtain explicit approval before applying
-any SQL to Supabase.
+The existing `votes` table, its data, constraints, policies and grants were not altered by this migration. Existing invitation Edge Functions were not changed.
 
-1. Admin dashboard repository:
-   `database/proposals/manual-nomination-soft-merge.sql`
-   - Adds `nominations.merged_into_id` and the private merge audit table.
-   - Adds a guarded, administrator-only soft-merge RPC.
-   - Does not rename, delete, or overwrite original nomination data.
-2. Public website repository:
-   `database/proposals/browser-cookie-voting.sql`
-   - Creates a private browser session table and a separate `browser_votes` table.
-   - Keeps the existing `votes` table, auth.users foreign key, policies, grants,
-     unique constraint, and existing vote records unchanged.
-   - Adds a server-only atomic RPC for browser-cookie vote submissions.
-3. Public website repository:
-   `database/proposals/public-voting-standings.sql`
-   - Returns one aggregate row per canonical nominee.
-   - Includes canonical nomination IDs for the ballot and aggregates both existing
-     authenticated votes and new browser-cookie votes, including linked records.
-   - Reports voting open only when the Boolean setting and configured start/close
-     timestamps all permit voting.
+## Eligibility and schedule
 
-Apply in this order after review: admin soft-merge schema, browser-cookie voting
-schema, then public standings function. The browser voting API requires the first two
-proposals. Do not apply any proposal without explicit approval.
+A nominee must have `ready_for_voting = true` and `stage = 'finalist'`. The database currently has three such nominees. The database requires `voting_open = true`, non-null start and close times, start earlier than close, and the current time inside that interval. Voting remains closed until the settings are deliberately changed.
 
-## Behaviour and limitations
+## Browser identity limitation
 
-- The API issues a random 256-bit token in an HttpOnly, Secure, SameSite=Lax cookie.
-  Only the SHA-256 token hash is stored in the database.
-- Browser-cookie votes are kept in `browser_votes`; the existing authenticated
-  `votes` table is not modified by this feature.
-- The server validates the session, nominee eligibility, finalist stage, voting window,
-  and category in one database transaction before inserting a browser vote.
-- A database unique constraint enforces one vote per browser identity/category.
-  Concurrent submissions from the same session are serialized and duplicates rejected.
-- The browser can vote once in each category, not just once overall.
-- Clearing cookies, using private browsing, another browser, or another device creates
-  a new browser identity. This is a low-friction deterrent, not verified
-  one-person-one-vote identity.
-- Public standings expose aggregate counts and canonical nomination identifiers only;
-  voter identity and vote metadata are not returned.
-- Expired browser sessions are not currently automatically purged. A scheduled cleanup
-  can be added later after operational review.
-- Do not enable voting until the SQL proposals, Vercel environment, same-origin API
-  deployment, and mobile browser tests have all been completed.
+The browser creates a random token and stores it in localStorage; only its SHA-256 hash is stored in Supabase. A database unique constraint permits one vote per browser token per category. This is a low-friction deterrent, not verified one-person-one-vote identity: clearing site data, private browsing, another browser, or another device can create a new token. Because the website and Edge Function are on different origins, this token is not an HttpOnly first-party cookie.
+
+## Deployment
+
+The Supabase function is named `public-browser-voting`. Its public invocation is intentional (`verify_jwt=false`) because the ballot is public; the function validates its action payload, token and request origin itself. The service-role secret remains server-side.
+
+The old `api/voter-session.js` and `api/submit-vote.js` files are legacy Vercel handlers and are no longer called by `scripts/vote.js`. They are retained for now to avoid unrelated file removals.
+
+## Operational checks before opening voting
+
+- Confirm the final production website origin is allowed by the function's CORS policy.
+- Test session creation, one successful vote, duplicate vote rejection, invalid nominee rejection, and closed-schedule rejection.
+- Verify the public standings display on desktop and mobile.
+- Do not open voting until these checks pass and the voting dates are approved.
