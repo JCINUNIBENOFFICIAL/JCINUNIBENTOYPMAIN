@@ -4,6 +4,33 @@ const SUPABASE_URL = 'https://xbrndlhzaluksjhdbnur.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_0kunmksX8TRkAMaVZeEcRg_BVe2B9Yv';
 const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const refreshEveryMs = 30000;
+const VOTING_FUNCTION_URL = "https://xbrndlhzaluksjhdbnur.supabase.co/functions/v1/public-browser-voting";
+const VOTING_ANON_KEY = SUPABASE_ANON_KEY;
+const SESSION_STORAGE_KEY = "toyp_browser_voter_token";
+
+function browserToken() {
+  let token = localStorage.getItem(SESSION_STORAGE_KEY);
+  if (!token) {
+    const bytes = crypto.getRandomValues(new Uint8Array(32));
+    token = Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("");
+    localStorage.setItem(SESSION_STORAGE_KEY, token);
+  }
+  return token;
+}
+
+async function votingRequest(payload) {
+  const response = await fetch(VOTING_FUNCTION_URL, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "apikey": VOTING_ANON_KEY
+    },
+    body: JSON.stringify(payload)
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(result.error || "Voting service is unavailable.");
+  return result;
+}
 
 const statusEl = document.getElementById('voting-status');
 const messageEl = document.getElementById('standings-message');
@@ -154,14 +181,7 @@ async function initializeBallot() {
   if (!ballotEl || ballotInitialized) return;
   ballotInitialized = true;
   try {
-    const response = await fetch('/api/voter-session', {
-      method: 'POST',
-      credentials: 'same-origin',
-      headers: { 'Content-Type': 'application/json' },
-      body: '{}'
-    });
-    if (!response.ok) throw new Error('Voting session could not be initialized.');
-    const session = await response.json();
+    const session = await votingRequest({ action: "session", token: browserToken() });
     (session.voted_categories || []).forEach(category => completedCategories.add(category));
     if (ballotMessageEl) ballotMessageEl.textContent = 'Choose one nominee in each category. This browser can submit one vote per category.';
   } catch (error) {
@@ -178,14 +198,11 @@ async function submitVote(nominationId, section, button) {
   button.textContent = 'Submitting…';
   try {
     const categoryName = section.dataset.category;
-    const response = await fetch('/api/submit-vote', {
-      method: 'POST',
-      credentials: 'same-origin',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ nomination_id: nominationId })
+    const result = await votingRequest({
+      action: "vote",
+      token: browserToken(),
+      nomination_id: nominationId
     });
-    const result = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(result.error || 'Your vote could not be recorded.');
     completedCategories.add(categoryName);
     section.replaceChildren();
     const success = document.createElement('p');
@@ -205,8 +222,7 @@ async function loadStandings() {
   requestInFlight = true;
   statusEl.textContent = 'Updating live standings…';
   try {
-    const { data, error } = await supabase.rpc('get_public_voting_standings');
-    if (error) throw error;
+    const data = await votingRequest({ action: "standings" });
     if (!data || typeof data !== 'object') throw new Error('No public standings were returned.');
 
     latestCategories = normalizeCategories(data);
