@@ -1,4 +1,4 @@
-import { toypPageData } from './scripts/data/data.js';
+import { toypPageData } from './data/data.js';
 
 // Function to toggle the navbar visibility on mobile
 function toggleMenu() {

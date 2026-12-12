@@ -65,3 +65,93 @@ export const toypPageData = {
     },
   ],
 };
+
+export const directors2026 = [
+  {
+    id: 1,
+    name: "Ejime Senorita",
+    role: "Assistant Publicity Team Lead",
+    image: "/images/directors-2026/Ejime Senorita.jpeg",
+    message:
+      "As President, Daniel leads with integrity and vision, ensuring the continued growth and impact of JCI UNIBEN within the university and beyond.",
+    socialLinks: {
+      twitter: "https://x.com/danielosayande",
+      instagram: "https://instagram.com/danielosayande",
+    },
+  },
+  {
+    id: 2,
+    name: " Emmanuel Success Osaretemen ",
+    role: "Nomination and Screening Team Lead",
+    image: "/images/directors-2026/Emmanuel Success.jpeg",
+    message:
+      "Precious oversees strategic initiatives and membership engagement, fostering collaboration and excellence across all committees.",
+    socialLinks: {
+      twitter: "https://x.com/preciousaigbokhan",
+      instagram: "https://instagram.com/preciousaigbokhan",
+    },
+  },
+  {
+    id: 3,
+    name: "GOODLUCK CHINENYE CHILAKA",
+    role: "Community manager.",
+    image: "/images/directors-2026/GOODLUCK CHINENYE CHILAKA.jpeg",
+    message:
+      "Michael coordinates impactful programs that empower young leaders to create sustainable change within the UNIBEN community.",
+    socialLinks: {
+      linkedin: "https://www.linkedin.com/in/goodluck-chilaka-70ba2a337?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=android_app",
+      twitter: "https://x.com/michaelegharevba",
+      instagram: "https://instagram.com/michaelegharevba",
+    },
+  },
+  {
+    id: 4,
+    name: "Miracle Ididi",
+    role: "Assistant Community manager",
+    image: "/images/directors-2026/Miracle Ididi.jpeg",
+    message:
+      "Stephanie leads branding and communications, ensuring the JCI UNIBEN message is delivered with clarity, excellence, and innovation.",
+    socialLinks: {
+      twitter: "https://x.com/stephanieigiehon",
+      instagram: "https://instagram.com/stephanieigiehon",
+    },
+  },
+  {
+    id: 5,
+    name: "Orubu onoriode Godsfavour",
+    role: "Logistics Team Lead",
+    image: "/images/directors-2026/Orubu onoriode Godsfavour.jpeg",
+    message:
+      "Victor manages financial planning and accountability, strengthening transparency and sustainability across all initiatives.",
+    socialLinks: {
+      twitter: "https://x.com/victoromoregie",
+      instagram: "https://instagram.com/victoromoregie",
+    },
+  },
+  {
+    id: 6,
+    name: "Osarenkhoe Desmond",
+    role: "Sponsorship and Partnership team lead",
+    image: "/images/directors-2026/Osarenkhoe Desmond.jpeg",
+    message:
+      "Victor manages financial planning and accountability, strengthening transparency and sustainability across all initiatives.",
+    socialLinks: {
+      linkedin: "https://www.linkedin.com/in/desmond-osarenkhoe-9b3320341?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=android_app",
+      twitter: "https://x.com/victoromoregie",
+      instagram: "https://instagram.com/victoromoregie",
+    },
+  },
+  {
+    id: 7,
+    name: "Warmate William",
+    role: "Publicity Team Lead",
+    image: "/images/directors-2026/warmate-williams.jpeg",
+    message:
+      "Victor manages financial planning and accountability, strengthening transparency and sustainability across all initiatives.",
+    socialLinks: {
+      linkedin: "https://www.linkedin.com/in/william-warmate-214538359?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=android_app",
+      twitter: "https://x.com/victoromoregie",
+      instagram: "https://instagram.com/victoromoregie",
+    },
+  },
+];
