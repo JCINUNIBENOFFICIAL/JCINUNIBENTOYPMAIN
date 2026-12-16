@@ -1,14 +1,41 @@
 import { toypPageData } from './data/data.js';
 
-// Function to toggle the navbar visibility on mobile
-function toggleMenu() {
-  const nav = document.querySelector("nav");
-  nav.classList.toggle("active"); // Toggle the 'active' class on <nav>
-}
-
 // Dropdown menu functionality
 document.addEventListener('DOMContentLoaded', function() {
   renderTOYPContent(toypPageData);
+
+  // Mobile navigation toggle (this file is an ES module, so avoid inline handlers).
+  const menuToggle = document.querySelector('.menu-toggle');
+  const nav = document.querySelector('nav');
+
+  if (menuToggle && nav) {
+    menuToggle.setAttribute('aria-expanded', 'false');
+
+    menuToggle.addEventListener('click', function() {
+      const isOpen = nav.classList.toggle('active');
+      menuToggle.setAttribute('aria-expanded', String(isOpen));
+      menuToggle.setAttribute('aria-label', isOpen ? 'Close navigation menu' : 'Open navigation menu');
+    });
+
+    nav.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', function() {
+        if (window.matchMedia('(max-width: 768px)').matches) {
+          nav.classList.remove('active');
+          menuToggle.setAttribute('aria-expanded', 'false');
+          menuToggle.setAttribute('aria-label', 'Open navigation menu');
+        }
+      });
+    });
+
+    document.addEventListener('keydown', function(event) {
+      if (event.key === 'Escape' && nav.classList.contains('active')) {
+        nav.classList.remove('active');
+        menuToggle.setAttribute('aria-expanded', 'false');
+        menuToggle.setAttribute('aria-label', 'Open navigation menu');
+        menuToggle.focus();
+      }
+    });
+  }
 
   const dropdowns = document.querySelectorAll('.dropdown');
   
