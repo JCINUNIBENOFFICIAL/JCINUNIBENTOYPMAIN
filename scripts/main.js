@@ -9,35 +9,56 @@ document.addEventListener('DOMContentLoaded', function() {
   const nav = document.querySelector('nav');
 
   if (menuToggle && nav) {
-    menuToggle.setAttribute('aria-expanded', 'false');
-
-    menuToggle.addEventListener('click', function() {
-      const isOpen = nav.classList.toggle('active');
+    const setMenuOpen = (isOpen) => {
+      nav.classList.toggle('active', isOpen);
       menuToggle.setAttribute('aria-expanded', String(isOpen));
       menuToggle.setAttribute('aria-label', isOpen ? 'Close navigation menu' : 'Open navigation menu');
+      menuToggle.textContent = isOpen ? '×' : '☰';
+
+      if (!isOpen) {
+        nav.querySelectorAll('.dropdown.active').forEach(dropdown => {
+          dropdown.classList.remove('active');
+        });
+      }
+    };
+
+    setMenuOpen(false);
+
+    menuToggle.addEventListener('click', function() {
+      setMenuOpen(!nav.classList.contains('active'));
     });
 
     nav.querySelectorAll('a').forEach(link => {
       link.addEventListener('click', function() {
-        // Keep the mobile nav open when this link is only opening a dropdown.
+        // The TOYP Directors parent link expands its submenu; it does not navigate.
         const parentDropdown = link.closest('.dropdown');
         if (parentDropdown && parentDropdown.querySelector(':scope > a') === link) {
           return;
         }
 
         if (window.matchMedia('(max-width: 768px)').matches) {
-          nav.classList.remove('active');
-          menuToggle.setAttribute('aria-expanded', 'false');
-          menuToggle.setAttribute('aria-label', 'Open navigation menu');
+          setMenuOpen(false);
         }
       });
     });
 
+    document.addEventListener('click', function(event) {
+      const clickedInsideNav = nav.contains(event.target);
+      const clickedToggle = menuToggle.contains(event.target);
+
+      if (
+        window.matchMedia('(max-width: 768px)').matches &&
+        nav.classList.contains('active') &&
+        !clickedInsideNav &&
+        !clickedToggle
+      ) {
+        setMenuOpen(false);
+      }
+    });
+
     document.addEventListener('keydown', function(event) {
       if (event.key === 'Escape' && nav.classList.contains('active')) {
-        nav.classList.remove('active');
-        menuToggle.setAttribute('aria-expanded', 'false');
-        menuToggle.setAttribute('aria-label', 'Open navigation menu');
+        setMenuOpen(false);
         menuToggle.focus();
       }
     });
@@ -62,7 +83,7 @@ document.addEventListener('DOMContentLoaded', function() {
     });
   });
   
-  // Close dropdown when clicking outside
+  // Close dropdowns when clicking outside their parent item.
   document.addEventListener('click', function(e) {
     dropdowns.forEach(dropdown => {
       if (!dropdown.contains(e.target)) {
