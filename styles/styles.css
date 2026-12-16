@@ -508,6 +508,28 @@ footer > p {
     margin: 0.5rem 0;
   }
 
+  /* Keep nested navigation links inside the mobile menu flow. */
+  nav .dropdown-menu {
+    position: static;
+    width: 100%;
+    min-width: 0;
+    margin-top: 0.35rem;
+    padding: 0;
+    box-shadow: none;
+    border-radius: 0;
+    background: transparent;
+  }
+
+  nav .dropdown-menu li {
+    margin: 0;
+  }
+
+  nav .dropdown-menu li a {
+    display: block;
+    padding: 0.9rem 1.25rem;
+    white-space: normal;
+  }
+
   .btn,
   .btn-secondary {
     width: 100%;
