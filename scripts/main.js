@@ -19,6 +19,12 @@ document.addEventListener('DOMContentLoaded', function() {
 
     nav.querySelectorAll('a').forEach(link => {
       link.addEventListener('click', function() {
+        // Keep the mobile nav open when this link is only opening a dropdown.
+        const parentDropdown = link.closest('.dropdown');
+        if (parentDropdown && parentDropdown.querySelector(':scope > a') === link) {
+          return;
+        }
+
         if (window.matchMedia('(max-width: 768px)').matches) {
           nav.classList.remove('active');
           menuToggle.setAttribute('aria-expanded', 'false');
