@@ -458,6 +458,12 @@ footer > p {
     display: block;
     margin-right: 20px;
     z-index: 1001;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0.25rem 0.5rem;
+    font-size: 2rem;
+    line-height: 1;
+    text-align: center;
   }
 
   .logo img {
