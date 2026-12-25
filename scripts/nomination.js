@@ -396,47 +396,64 @@ const buildFinalPayload = () => {
 // API base fallback (can be set on the page as window.__API_BASE__)
 const API_BASE = window.__API_BASE__ || '';
 
-// Load categories into the form select from Supabase (anon) or backend API
-async function loadCategories() {
-  const select = document.getElementById('category');
+// Resolve the active award cycle and load only its visible categories.
+let activeAwardCycleId = null;
+let nominationSupabaseClient = null;
+
+async function getNominationClient() {
+  if (!window.__SUPABASE_URL__ || !window.__SUPABASE_ANON_KEY__) {
+    throw new Error("Public Supabase configuration is unavailable.");
+  }
+  if (!nominationSupabaseClient) {
+    const { createClient } = await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm");
+    nominationSupabaseClient = createClient(window.__SUPABASE_URL__, window.__SUPABASE_ANON_KEY__);
+  }
+  return nominationSupabaseClient;
+}
+
+async function loadActiveAwardCycleAndCategories() {
+  const select = document.getElementById("category");
   if (!select) return;
   select.innerHTML = '<option value="">Loading categories...</option>';
 
-  if (window.__SUPABASE_URL__ && window.__SUPABASE_ANON_KEY__) {
-    try {
-      const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm');
-      const supabase = createClient(window.__SUPABASE_URL__, window.__SUPABASE_ANON_KEY__);
-      const { data, error } = await supabase.from('categories').select('*').order('created_at', { ascending: true });
-      if (error) {
-        console.error('Failed to fetch categories via Supabase client', error);
-        select.innerHTML = '<option value="">Failed to load categories</option>';
-        return;
-      }
-      select.innerHTML = '<option value="">Select Category</option>' + (data.map(c => `<option value="${c.name}">${c.name}</option>`).join(''));
-      return;
-    } catch (e) {
-      console.error('Error loading categories', e);
-    }
-  }
-
-  // Fallback to backend API
   try {
-    const r = await fetch(`${API_BASE}/api/categories`);
-    const j = await r.json();
-    if (j.success) {
-      const list = j.data || [];
-      select.innerHTML = '<option value="">Select Category</option>' + list.map(c => `<option value="${c.name}">${c.name}</option>`).join('');
-    } else {
-      select.innerHTML = '<option value="">No categories</option>';
+    const client = await getNominationClient();
+    const { data: cycle, error: cycleError } = await client
+      .from("award_cycles")
+      .select("id, year, nominations_open")
+      .eq("status", "active")
+      .maybeSingle();
+
+    if (cycleError) throw cycleError;
+    if (!cycle) throw new Error("There is no active award cycle.");
+
+    activeAwardCycleId = cycle.id;
+    const { data: categories, error: categoryError } = await client
+      .from("award_cycle_categories")
+      .select("name")
+      .eq("cycle_id", cycle.id)
+      .eq("visible", true)
+      .order("display_order", { ascending: true })
+      .order("name", { ascending: true });
+
+    if (categoryError) throw categoryError;
+    if (!categories || categories.length === 0) throw new Error("No visible categories are configured for the active award cycle.");
+
+    select.innerHTML = '<option value="">Select Category</option>';
+    for (const category of categories) {
+      const option = document.createElement("option");
+      option.value = category.name;
+      option.textContent = category.name;
+      select.appendChild(option);
     }
-  } catch (err) {
-    console.error('Failed to load categories from API', err);
-    select.innerHTML = '<option value="">Failed to load categories</option>';
+  } catch (error) {
+    console.error("Could not load active award-cycle categories:", error);
+    select.innerHTML = '<option value="">Categories unavailable</option>';
+    showErrorMessage("We could not load the current award categories. Please try again later.");
   }
 }
 
-// initialize categories on module load so the select shows current values
-loadCategories().catch(err => console.warn('loadCategories failed', err));
+loadActiveAwardCycleAndCategories();
 
 function setLoadingState(isLoading) {
   nextBtnEl.disabled = isLoading;
@@ -449,77 +466,48 @@ function setLoadingState(isLoading) {
 
 
 async function submitNominationForm() {
-
-  // Load categories into the form select from Supabase (anon) or backend API
-  async function loadCategories() {
-    const select = document.getElementById('category');
-    if (!select) return;
-    select.innerHTML = '<option value="">Loading categories...</option>';
-
-    if (window.__SUPABASE_URL__ && window.__SUPABASE_ANON_KEY__) {
-      try {
-        const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm');
-        const supabase = createClient(window.__SUPABASE_URL__, window.__SUPABASE_ANON_KEY__);
-        const { data, error } = await supabase.from('categories').select('*').order('created_at', { ascending: true });
-        if (error) {
-          console.error('Failed to fetch categories via Supabase client', error);
-          select.innerHTML = '<option value="">Failed to load categories</option>';
-          return;
-        }
-        select.innerHTML = '<option value="">Select Category</option>' + (data.map(c => `<option value="${c.name}">${c.name}</option>`).join(''));
-        return;
-      } catch (e) {
-        console.error('Error loading categories', e);
-      }
-    }
-
-    // Fallback to backend API
-    try {
-      const r = await fetch(`${API_BASE}/api/categories`);
-      const j = await r.json();
-      if (j.success) {
-        const list = j.data || [];
-        select.innerHTML = '<option value="">Select Category</option>' + list.map(c => `<option value="${c.name}">${c.name}</option>`).join('');
-      } else {
-        select.innerHTML = '<option value="">No categories</option>';
-      }
-    } catch (err) {
-      console.error('Failed to load categories from API', err);
-      select.innerHTML = '<option value="">Failed to load categories</option>';
-    }
-  }
-
-  // initialize categories on load
-  loadCategories();
-  const payload = buildFinalPayload();
   setLoadingState(true);
-
-  // Enforce direct client-to-Supabase submission only (no branch/fallback)
-  if (!window.__SUPABASE_URL__ || !window.__SUPABASE_ANON_KEY__) {
-    showErrorMessage('Supabase configuration missing. Set __SUPABASE_URL__ and __SUPABASE_ANON_KEY__ in the page.');
-    setLoadingState(false);
-    return false;
-  }
-
   try {
-    console.log('Submitting directly to Supabase:', window.__SUPABASE_URL__, payload);
-    const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm');
-    const supabase = createClient(window.__SUPABASE_URL__, window.__SUPABASE_ANON_KEY__);
+    const client = await getNominationClient();
 
-    const { data, error } = await supabase.from('nominations').insert([payload]);
-    if (error) {
-      console.error('Supabase insert error', error);
-      showErrorMessage('Submission failed: Supabase error. Check RLS and console.');
+    // Re-check the active cycle immediately before inserting, not just on page load.
+    const { data: cycle, error: cycleError } = await client
+      .from("award_cycles")
+      .select("id, nominations_open")
+      .eq("status", "active")
+      .maybeSingle();
+
+    if (cycleError) throw cycleError;
+    if (!cycle || cycle.nominations_open !== true) {
+      showErrorMessage("Nomination submissions are currently closed.");
       return false;
     }
 
-    console.log('Nomination submitted via Supabase client', data);
+    const categoryName = document.getElementById("category").value.trim();
+    const { data: category, error: categoryError } = await client
+      .from("award_cycle_categories")
+      .select("id")
+      .eq("cycle_id", cycle.id)
+      .eq("name", categoryName)
+      .eq("visible", true)
+      .maybeSingle();
+
+    if (categoryError) throw categoryError;
+    if (!category) {
+      showErrorMessage("Please select a valid category for the active award cycle.");
+      return false;
+    }
+
+    const payload = { ...buildFinalPayload(), cycle_id: cycle.id };
+    const { error: insertError } = await client.from("nominations").insert([payload]);
+    if (insertError) throw insertError;
+
     showConfirmationMessage();
     resetForm();
     return true;
-  } catch (err) {
-    console.error('Direct Supabase write failed', err);
-    showErrorMessage('Direct submission failed. See console for details.');
+  } catch (error) {
+    console.error("Nomination submission failed:", error);
+    showErrorMessage("Your nomination could not be submitted. Please try again later.");
     return false;
   } finally {
     setLoadingState(false);
@@ -604,48 +592,43 @@ const validateEmailInput = (inputELValue) => {
 
 
 async function initializeNominationWindow() {
-  const form = document.getElementById('nomination-form');
-  const status = document.getElementById('nomination-window-status');
+  const form = document.getElementById("nomination-form");
+  const status = document.getElementById("nomination-window-status");
   if (!form || !status) return;
 
   const showClosed = (message) => {
-    form.style.display = 'none';
-    status.style.display = 'block';
-    status.style.background = '#fef2f2';
-    status.style.color = '#991b1b';
+    form.style.display = "none";
+    status.style.display = "block";
+    status.style.background = "#fef2f2";
+    status.style.color = "#991b1b";
     status.textContent = message;
   };
 
-  form.style.display = 'none';
-  status.textContent = 'Checking whether nominations are open…';
+  form.style.display = "none";
+  status.textContent = "Checking whether nominations are open…";
 
   try {
-    if (!window.__SUPABASE_URL__ || !window.__SUPABASE_ANON_KEY__) {
-      throw new Error('Public Supabase configuration is unavailable.');
-    }
-    const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm');
-    const client = createClient(window.__SUPABASE_URL__, window.__SUPABASE_ANON_KEY__);
-    const { data, error } = await client
-      .from('settings')
-      .select('value')
-      .eq('key', 'nominations_open')
+    const client = await getNominationClient();
+    const { data: cycle, error } = await client
+      .from("award_cycles")
+      .select("year, nominations_open")
+      .eq("status", "active")
       .maybeSingle();
 
     if (error) throw error;
-    if (!data || data.value !== 'true') {
-      showClosed('Nomination submissions are currently closed. Please check back later.');
+    if (!cycle || cycle.nominations_open !== true) {
+      showClosed("Nomination submissions are currently closed. Please check back later.");
       return;
     }
 
-    status.style.background = '#ecfdf5';
-    status.style.color = '#166534';
-    status.textContent = 'Nominations are currently open. You may complete and submit the form below.';
-    form.style.display = '';
+    status.style.background = "#ecfdf5";
+    status.style.color = "#166534";
+    status.textContent = "Nominations for " + cycle.year + " are currently open. You may complete and submit the form below.";
+    form.style.display = "";
   } catch (error) {
-    console.error('Could not verify nomination window status:', error);
-    showClosed('We cannot verify whether nominations are open right now. Please try again later.');
+    console.error("Could not verify nomination window status:", error);
+    showClosed("We cannot verify whether nominations are open right now. Please try again later.");
   }
 }
-
 initializeNominationWindow();
 
