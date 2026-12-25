@@ -6,6 +6,9 @@ const supabase = createClient(config.SUPABASE_URL, config.SUPABASE_ANON_KEY, {
   auth: { detectSessionInUrl: true, persistSession: true, autoRefreshToken: true },
 });
 let nominee = null;
+// This page is reached from a one-time finalist invite/recovery link.
+// Require the finalist to set or confirm a password even if Supabase has
+// already consumed the URL fragment while establishing the session.
 let passwordRequired = true;
 
 function status(message, type = "") {
@@ -46,10 +49,10 @@ async function initialize() {
       fail("This invitation link could not establish a secure session. Please open the newest invitation email in the same browser, or request a new link.");
       return;
     }
-    const eventType = new URLSearchParams(window.location.hash.slice(1)).get("type");
-    passwordRequired = ["invite", "recovery", "signup"].includes(eventType) ||
-      session.user.user_metadata?.password_setup_required === true;
-    $("password-section").hidden = !passwordRequired;
+    // Do not infer password setup from the URL hash here. Supabase may consume
+    // and clear the auth fragment during getSession(), which previously caused
+    // the password fields to disappear even on a valid invite/recovery link.
+    $("password-section").hidden = false;
     $("new-password").required = passwordRequired;
     $("confirm-password").required = passwordRequired;
 
