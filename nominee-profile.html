@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Finalist Portal | JCIN UNIBEN TOYP</title>
+  <link rel="stylesheet" href="styles/styles.css">
+  <style>
+    .portal-wrap{max-width:760px;margin:48px auto;padding:24px}
+    .portal-card{background:#fff;border-radius:18px;padding:32px;box-shadow:0 12px 40px rgba(0,0,0,.08)}
+    .portal-card h1{margin:0 0 8px}.portal-muted{color:#64748b;line-height:1.6}
+    .portal-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    .portal-field{display:flex;flex-direction:column;gap:6px;margin:14px 0}
+    .portal-field label{font-weight:600}.portal-field input,.portal-field textarea{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;font:inherit}
+    .portal-field textarea{min-height:120px}.portal-btn{border:0;border-radius:9px;padding:13px 20px;background:#123b63;color:#fff;font-weight:700;cursor:pointer}
+    .portal-btn:disabled{opacity:.6;cursor:wait}.portal-status{padding:12px;border-radius:8px;margin:16px 0;background:#eff6ff;color:#1e40af}
+    .portal-status.error{background:#fef2f2;color:#991b1b}.portal-status.success{background:#f0fdf4;color:#166534}
+    [hidden]{display:none!important}@media(max-width:600px){.portal-grid{grid-template-columns:1fr}.portal-card{padding:22px}}
+  </style>
+</head>
+<body>
+  <main class="portal-wrap">
+    <section class="portal-card">
+      <img src="images/toyp-logo.png" alt="TOYP UNIBEN" style="width:90px;max-height:80px;object-fit:contain;margin-bottom:18px">
+      <div id="portal-loading">
+        <h1>Verifying your finalist invitation</h1>
+        <p class="portal-muted">Please wait while we securely verify your link.</p>
+      </div>
+      <div id="portal-error" hidden>
+        <h1>We couldn't open your finalist invitation</h1>
+        <p id="portal-error-message" class="portal-muted">The link may have expired or already been used.</p>
+        <p class="portal-muted">Please request a fresh invitation from the TOYP Organizing Committee.</p>
+        <a href="index.html">Return to the TOYP website</a>
+      </div>
+      <div id="portal-content" hidden>
+        <h1>Welcome, <span id="nominee-name">Finalist</span></h1>
+        <p class="portal-muted">Complete your account setup and review the contact information associated with your finalist record.</p>
+        <div id="portal-status" class="portal-status" role="status">Your secure link has been verified.</div>
+        <form id="portal-form">
+          <section id="password-section">
+            <h2>Secure your account</h2>
+            <div class="portal-field"><label for="new-password">Create a password</label><input id="new-password" type="password" minlength="8" autocomplete="new-password" placeholder="At least 8 characters" required></div>
+            <div class="portal-field"><label for="confirm-password">Confirm password</label><input id="confirm-password" type="password" minlength="8" autocomplete="new-password" required></div>
+          </section>
+          <h2>Finalist profile</h2>
+          <div class="portal-grid">
+            <div class="portal-field"><label for="portal-email">Email</label><input id="portal-email" type="email" readonly></div>
+            <div class="portal-field"><label for="portal-category">Category</label><input id="portal-category" readonly></div>
+            <div class="portal-field"><label for="portal-phone">Phone number</label><input id="portal-phone" maxlength="40"></div>
+            <div class="portal-field"><label for="portal-whatsapp">WhatsApp number</label><input id="portal-whatsapp" maxlength="40"></div>
+            <div class="portal-field"><label for="portal-faculty">Faculty</label><input id="portal-faculty" maxlength="160"></div>
+            <div class="portal-field"><label for="portal-department">Department</label><input id="portal-department" maxlength="160"></div>
+          </div>
+          <div class="portal-field"><label for="portal-bio">Brief biography</label><textarea id="portal-bio" maxlength="3000"></textarea></div>
+          <div class="portal-field"><label for="portal-social">Social media handle</label><input id="portal-social" maxlength="120"></div>
+          <button id="portal-submit" class="portal-btn" type="submit">Complete account and save profile</button>
+        </form>
+        <p class="portal-muted" style="margin-top:20px">Your finalist selection and category are managed by the TOYP Organizing Committee. This page only completes your account and editable profile details.</p>
+      </div>
+    </section>
+  </main>
+  <script src="scripts/config.js"></script>
+  <script type="module" src="scripts/nominee-profile.js"></script>
+</body>
+</html>
