@@ -1,15 +1,14 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
 const config = window.APP_CONFIG;
+// Capture the auth-link type before Supabase consumes and clears the URL hash.
+const authLinkType = new URLSearchParams(window.location.hash.replace(/^#/, "")).get("type");
+const passwordRequired = authLinkType === "invite" || authLinkType === "recovery";
 const $ = (id) => document.getElementById(id);
 const supabase = createClient(config.SUPABASE_URL, config.SUPABASE_ANON_KEY, {
   auth: { detectSessionInUrl: true, persistSession: true, autoRefreshToken: true },
 });
 let nominee = null;
-// This page is reached from a one-time finalist invite/recovery link.
-// Require the finalist to set or confirm a password even if Supabase has
-// already consumed the URL fragment while establishing the session.
-let passwordRequired = true;
 
 function status(message, type = "") {
   const el = $("portal-status");
@@ -49,10 +48,9 @@ async function initialize() {
       fail("This invitation link could not establish a secure session. Please open the newest invitation email in the same browser, or request a new link.");
       return;
     }
-    // Do not infer password setup from the URL hash here. Supabase may consume
-    // and clear the auth fragment during getSession(), which previously caused
-    // the password fields to disappear even on a valid invite/recovery link.
-    $("password-section").hidden = false;
+    // Invitation and recovery links require a password update. A normal email/password
+    // login must not force the finalist to change their password again.
+    $("password-section").hidden = !passwordRequired;
     $("new-password").required = passwordRequired;
     $("confirm-password").required = passwordRequired;
 
@@ -61,7 +59,8 @@ async function initialize() {
     setProfileFields(nominee);
     $("portal-loading").hidden = true;
     $("portal-content").hidden = false;
-    status("Invitation verified. " + (passwordRequired ? "Create your password, then complete your profile." : "Review and save your profile."));
+    status(passwordRequired ? "Secure link verified. Create your password, then complete your profile." : "You are signed in. Review and update your finalist profile.");
+    if (!passwordRequired) $("portal-submit").textContent = "Save profile";
   } catch (error) {
     console.error("Nominee portal initialization failed:", error);
     fail(error.message || "Unable to verify your finalist invitation. Please contact the TOYP team.");
@@ -102,7 +101,7 @@ $("portal-form").addEventListener("submit", async (event) => {
     console.error("Nominee profile save failed:", error);
     status(error.message || "We could not save your profile. Please try again.", "error");
     button.disabled = false;
-    button.textContent = "Complete account and save profile";
+    button.textContent = passwordRequired ? "Complete account and save profile" : "Save profile";
   }
 });
 
