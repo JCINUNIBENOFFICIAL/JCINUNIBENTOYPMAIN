@@ -3,7 +3,7 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 const config = window.APP_CONFIG;
 // Capture the auth-link type before Supabase consumes and clears the URL hash.
 const authLinkType = new URLSearchParams(window.location.hash.replace(/^#/, "")).get("type");
-const passwordRequired = authLinkType === "invite" || authLinkType === "recovery";
+let passwordRequired = authLinkType === "invite" || authLinkType === "recovery";
 const $ = (id) => document.getElementById(id);
 const supabase = createClient(config.SUPABASE_URL, config.SUPABASE_ANON_KEY, {
   auth: { detectSessionInUrl: true, persistSession: true, autoRefreshToken: true },
