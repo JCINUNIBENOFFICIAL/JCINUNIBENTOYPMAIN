@@ -507,8 +507,7 @@
     <script type="module" src="/scripts/nomination.js"></script>
   
     <script type="module">
-      // Keep the public URL in sync with the shared nomination window.
-      // If the setting cannot be verified, retain the closed page (fail closed).
+      // Route to the nomination form only when the active award cycle is open.
       (async () => {
         try {
           const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm');
@@ -517,16 +516,16 @@
             'sb_publishable_0kunmksX8TRkAMaVZeEcRg_BVe2B9Yv'
           );
           const { data, error } = await client
-            .from('settings')
-            .select('value')
-            .eq('key', 'nominations_open')
+            .from('award_cycles')
+            .select('nominations_open')
+            .eq('status', 'active')
             .maybeSingle();
           if (error) throw error;
-          if (data?.value === 'true') {
+          if (data?.nominations_open === true) {
             window.location.replace('nominationmainform.html');
           }
         } catch (error) {
-          console.error('Could not verify nomination window:', error);
+          console.error('Could not verify active nomination window:', error);
         }
       })();
     </script>
