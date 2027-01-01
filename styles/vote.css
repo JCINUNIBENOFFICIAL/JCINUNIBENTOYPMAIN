@@ -49,3 +49,18 @@ footer p { margin:0; text-align:center; }
 .ballot-submit { align-self:flex-start; margin-top:.5rem; border:0; border-radius:8px; padding:.75rem 1.1rem; background:#073779; color:#fff; font:inherit; font-weight:750; cursor:pointer; }
 .ballot-submit:disabled { opacity:.45; cursor:not-allowed; }
 .ballot-success { margin:0; color:#166534; font-weight:700; }
+
+
+/* Premium voting presentation; ballot IDs and voting behaviour remain unchanged. */
+.voting-page { max-width: 1240px; padding-top: 9rem; }
+.voting-hero { border-radius: 26px; padding: clamp(2rem,5vw,4rem); background: radial-gradient(circle at 90% 15%,rgba(255,194,14,.24),transparent 28%),linear-gradient(125deg,#002d7e,#0752bd); box-shadow: 0 22px 55px rgba(0,61,165,.2); }
+.voting-hero h1 { max-width: 800px; }
+.voting-summary { gap: 1.1rem; }
+.summary-card,.category-card { border-radius: 18px; border-color: rgba(0,61,165,.1); box-shadow: 0 12px 34px rgba(16,42,80,.07); }
+.summary-card { padding: 1.5rem; }
+.standings-heading { align-items: center; }
+.category-card { padding: 1.4rem; }
+.ballot-option { border-radius: 12px; transition: border-color .2s,background .2s; }
+.ballot-option:hover { border-color: var(--jci-blue); background: #f2f6ff; }
+.ballot-submit { border-radius: 999px; background: var(--jci-blue); }
+@media(max-width:768px) { .voting-page { padding-top: 6.5rem; } .voting-hero { border-radius: 18px; } }
