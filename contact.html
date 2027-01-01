@@ -16,24 +16,24 @@
       rel="stylesheet"
     />
 
-    <link rel="stylesheet" href="styles/contact.css" />
+    <link rel="stylesheet" href="/styles/contact.css" />
   </head>
   <body>
     <header>
-      <a href="./" class="logo">
+      <a href="/" class="logo">
         <img src="images/toyp.png" alt="TOYP UNIBEN Logo" />
       </a>
 
-      <button class="menu-toggle" onclick="toggleMenu()">☰</button>
+      <button class="menu-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false">☰</button>
 
       <nav>
         <ul>
+          <li><a href="index.html">Home</a></li>
           <li><a href="about.html">About</a></li>
-          <li><a href="vote.html">Vote</a></li>
           <li class="dropdown">
             <a href="">TOYP Directors</a>
             <ul class="dropdown-menu">
-              <li><a href="directors.html">2026 TOYP</a></li>
+              <li><a href="/directors.html">2026 TOYP</a></li>
             </ul>
           </li>
           <li><a href="contact.html">Contact</a></li>
@@ -168,7 +168,7 @@
       <p>&copy; <span class="year">2026</span> TOYP UNIBEN | Powered by JCIN UNIBEN</p>
     </footer>
 
-    <script src="main.js"></script>
-    <!-- <script src="lightbox-plus-jquery.js"></script> -->
+    <script type="module" src="scripts/main.js"></script>
+    <!-- <script src="scripts/vendor/lightbox-plus-jquery.js"></script> -->
   </body>
 </html>

@@ -179,6 +179,7 @@ async function initializeBallot() {
   try {
     const session = await votingRequest({ action: "session", token: browserToken() });
     (session.voted_categories || []).forEach(category => completedCategories.add(category));
+    if (session.award_year) setText('award-year', String(session.award_year));
     if (ballotMessageEl) ballotMessageEl.textContent = 'Choose one nominee in each category. This browser can submit one vote per category.';
   } catch (error) {
     ballotInitialized = false;

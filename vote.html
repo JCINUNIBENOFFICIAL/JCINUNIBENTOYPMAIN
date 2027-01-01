@@ -14,7 +14,7 @@
 <body>
   <header>
     <a href="./" class="logo"><img src="images/toyp.png" alt="TOYP UNIBEN Logo"></a>
-    <button class="menu-toggle" type="button" onclick="toggleMenu()" aria-label="Open navigation menu" aria-expanded="false">☰</button>
+    <button class="menu-toggle" type="button"  aria-label="Open navigation menu" aria-expanded="false">☰</button>
     <nav id="primary-navigation">
       <ul>
         <li><a href="index.html">Home</a></li>
@@ -29,7 +29,7 @@
 
   <main class="voting-page">
     <section class="voting-hero">
-      <p class="eyebrow">TOYP UNIBEN 2026</p>
+      <p class="eyebrow">TOYP UNIBEN <span id="award-year">—</span></p>
       <h1>Live Voting Standings</h1>
       <p>Follow nominee vote counts and category rankings as votes are received.</p>
       <div class="voting-status-row">
@@ -73,9 +73,25 @@
   </main>
 
   <footer>
-    <p>&copy; <span class="year">2026</span> TOYP UNIBEN | Powered by JCIN UNIBEN</p>
+    <p>&copy; <span class="year" id="footer-year"></span> TOYP UNIBEN | Powered by JCIN UNIBEN</p>
   </footer>
-  <script src="main.js"></script>
+  <script>
+    document.querySelector(".menu-toggle")?.addEventListener("click", () => {
+      const nav = document.querySelector("header nav");
+      const toggle = document.querySelector(".menu-toggle");
+      const open = !nav.classList.contains("active");
+      nav.classList.toggle("active", open);
+      toggle.setAttribute("aria-expanded", String(open));
+      toggle.setAttribute("aria-label", open ? "Close navigation menu" : "Open navigation menu");
+    });
+    document.querySelectorAll("header nav a").forEach(link => link.addEventListener("click", () => {
+      if (window.matchMedia("(max-width: 768px)").matches) {
+        document.querySelector("header nav")?.classList.remove("active");
+        document.querySelector(".menu-toggle")?.setAttribute("aria-expanded", "false");
+      }
+    }));
+    document.getElementById("footer-year").textContent = new Date().getFullYear();
+  </script>
   <script type="module" src="scripts/vote.js"></script>
 </body>
 </html>
