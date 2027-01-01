@@ -350,3 +350,17 @@ form .steps.show{
     gap: .5rem;
   }
 }
+
+
+
+
+/* Nomination form visual refinement; form structure and selectors are preserved. */
+.nominate { width: min(calc(100% - 2rem),940px); padding: clamp(1.3rem,4vw,3rem); margin-top: 9rem; border: 1px solid rgba(0,61,165,.08); border-radius: 22px; box-shadow: 0 20px 55px rgba(16,42,80,.1); }
+.nominate h1 { color: var(--jci-blue); font-size: clamp(2rem,4vw,3rem); }
+.nominate p { color: #596579; }
+.nomination-form { width: 100%; }
+.nomination-form input,.nomination-form select,.nomination-form textarea,form input,form select,form textarea { min-height: 48px; border: 1px solid #d6deeb; border-radius: 10px; background: #fbfcff; }
+input:focus,select:focus,textarea:focus { outline: 3px solid rgba(0,61,165,.12); border-color: var(--jci-blue); }
+form .nomination-form-navigation-container { gap: 1rem; }
+form .nomination-form-navigation-container button { border-radius: 999px; padding: .85rem 1.4rem; }
+@media(max-width:768px) { .nominate { margin-top: 6.5rem; } }
