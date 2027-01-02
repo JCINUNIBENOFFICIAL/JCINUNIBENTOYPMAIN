@@ -34,6 +34,6 @@ body:has(.nominate){background:#f4f7fc}
 .closed-actions{gap:12px}
 .closed-btn.primary{background:var(--nom-blue)!important;color:#fff!important}
 .closed-btn.secondary{background:#fff!important;border:1px solid #cbd8e8!important;color:var(--nom-blue)!important}
-@media(min-width:900px){#nomination-form>.step{grid-template-columns:1fr 1fr;column-gap:22px;align-content:start}#nomination-form>.step label,#nomination-form>.step textarea,#nomination-form>.step .error-message{grid-column:1/-1}#nomination-form>.step textarea{grid-column:1/-1}}
+@media(min-width:900px){#nomination-form>.step{grid-template-columns:1fr;align-content:start}}
 @media(max-width:680px){.nominate{width:calc(100% - 18px)!important;margin:88px auto 42px!important;padding:25px 14px!important;border-radius:22px!important}.nominate>h1{font-size:clamp(2rem,9vw,3rem)!important}.nominate>p{margin-bottom:24px!important;font-size:.98rem!important}.nomination-form{padding:20px 15px;border-radius:19px}.nomination-form>p{text-align:left}.nomination-form-navigation-container{position:sticky;bottom:8px;z-index:5;padding:14px 0 0;background:linear-gradient(180deg,rgba(255,255,255,0),#fff 25%);}.nomination-form-navigation-container button{flex:1;min-width:0}.nomination-closed-card{padding:28px 18px!important}.closed-actions{flex-direction:column}.closed-actions .closed-btn{width:100%}}
 @media(prefers-reduced-motion:reduce){.nominate,.nomination-form *{scroll-behavior:auto;transition:none!important}}
