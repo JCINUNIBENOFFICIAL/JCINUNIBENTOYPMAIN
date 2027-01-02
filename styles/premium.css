@@ -488,3 +488,89 @@ footer>p { color:rgba(255,255,255,.75); }
 @media(prefers-reduced-motion:reduce) {
  *,*::before,*::after { scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important; }
 }
+
+
+/* =========================================================
+   OFFICIAL DASHBOARD DESIGN SYSTEM — PUBLIC WEBSITE THEME
+   Palette and typography aligned with static/styles.css in
+   jcinunibentoypdashboard. Public pages retain their own
+   editorial layouts and existing functional markup.
+   ========================================================= */
+:root{
+ --premium-blue:#0097D7;
+ --premium-blue-deep:#1F4789;
+ --premium-ink:#130F2D;
+ --premium-gold:#EFC40F;
+ --premium-teal:#57BCBC;
+ --premium-paper:#F8FAFC;
+ --premium-line:#E2E8F0;
+ --premium-muted:#64748B;
+ --premium-shadow:0 12px 34px rgba(19,15,45,.07);
+ --premium-shadow-strong:0 24px 60px rgba(19,15,45,.12);
+ --premium-radius:18px;
+ --jci-blue:#0097D7;
+ --jci-black:#130F2D;
+ --jci-navy:#1F4789;
+ --jci-teal:#57BCBC;
+ --jci-yellow:#EFC40F;
+}
+html{scroll-behavior:smooth}
+body{font-family:'Plus Jakarta Sans',sans-serif!important;color:var(--premium-ink);background:var(--premium-paper)}
+h1,h2,h3,h4,h5,h6{font-family:'Plus Jakarta Sans',sans-serif;letter-spacing:-.04em}
+p{color:var(--premium-muted)}
+::selection{background:rgba(0,151,215,.2);color:var(--premium-ink)}
+:focus-visible{outline:3px solid rgba(0,151,215,.55);outline-offset:3px}
+header{
+ background:rgba(19,15,45,.97)!important;border:1px solid rgba(255,255,255,.1)!important;
+ box-shadow:0 12px 34px rgba(19,15,45,.18)!important;backdrop-filter:blur(18px)
+}
+header nav ul li a{color:#f7f9ff!important}
+header nav ul li a:hover,header nav ul li a:focus{color:var(--premium-teal)!important}
+header nav ul li a::after{background:var(--premium-gold)!important}
+.dropdown-menu{background:#1b1740!important;border:1px solid rgba(255,255,255,.12)!important}
+.dropdown-menu li a{color:#fff!important}
+.menu-toggle{background:rgba(0,151,215,.14)!important;color:#fff!important;border:1px solid rgba(0,151,215,.4)!important}
+.btn,.btn-primary,.contact-us-btn,.closed-btn.primary,.cta-button,.portal-btn,.ballot-submit{
+ background:var(--premium-blue)!important;color:#fff!important;border:1px solid var(--premium-blue)!important;
+ border-radius:10px!important;box-shadow:0 8px 20px rgba(0,151,215,.18)!important
+}
+.btn-secondary,.closed-btn.secondary{
+ background:#fff!important;color:var(--premium-navy,var(--premium-blue-deep))!important;
+ border:1px solid var(--premium-line)!important;border-radius:10px!important;box-shadow:none!important
+}
+.btn:hover,.btn-primary:hover,.contact-us-btn:hover,.closed-btn:hover,.cta-button:hover,.portal-btn:hover,.ballot-submit:hover{
+ background:var(--premium-blue-deep)!important;transform:translateY(-2px);box-shadow:0 12px 26px rgba(31,71,137,.2)!important
+}
+footer{background:var(--premium-ink)!important;color:#fff}
+footer h3,footer a{color:#fff}
+footer a:hover{color:var(--premium-teal)}
+.hero,.hero-section,.voting-hero,.cta-section{
+ background-color:var(--premium-ink);
+ background-image:radial-gradient(circle at 85% 15%,rgba(87,188,188,.2),transparent 28%),linear-gradient(125deg,#130F2D 0%,#1F4789 68%,#087eb8 100%)!important;
+}
+.hero .btn{background:var(--premium-gold)!important;border-color:var(--premium-gold)!important;color:var(--premium-ink)!important}
+.hero .btn-secondary{background:rgba(255,255,255,.1)!important;border-color:rgba(255,255,255,.35)!important;color:#fff!important}
+.impact>div,.impact article,.director-message,.about-section,.impact-section,.criteria-section,
+.contact-form,.contact-info,.summary-card,.category-card,.login-card,.portal-card,.shell,
+.coming-soon,.nomination-form,.nomination-closed-card,.card-container>*{
+ background:#fff;border:1px solid var(--premium-line);border-radius:16px;box-shadow:var(--premium-shadow)
+}
+.hero h1,.hero-section h1,.hero-section h2,.voting-hero h1{color:#fff}
+.hero p,.hero-section p{color:rgba(255,255,255,.82)}
+h1,h2,h3,.nominate>h1,.login-card h1,.portal-card h1,.coming-soon h1,.coming-soon h2{color:var(--premium-ink)}
+.summary-card strong,.category-card h3,.contact h1,.contact-form h2,.contact-info h2{color:var(--premium-blue)}
+input,select,textarea,.contact-form input,.contact-form textarea,.portal-field input,.portal-field textarea,.login-card input{
+ border:1px solid var(--premium-line);border-radius:10px;background:#fff;color:var(--premium-ink);font-family:'Plus Jakarta Sans',sans-serif
+}
+input:focus,select:focus,textarea:focus,.contact-form input:focus,.contact-form textarea:focus{
+ border-color:var(--premium-blue)!important;box-shadow:0 0 0 3px rgba(0,151,215,.13)!important;outline:0
+}
+.status-badge,.closed-badge{border-radius:999px}
+@media(max-width:768px){
+ header{background:rgba(19,15,45,.985)!important}
+ nav{background:#1b1740!important;border-color:rgba(255,255,255,.12)!important}
+ nav ul li a{color:#fff!important}
+ nav .dropdown-menu{background:transparent!important}
+ body.menu-open::after{background:rgba(19,15,45,.62)!important}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
